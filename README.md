@@ -1,9 +1,12 @@
-# SecureVault — Secure Medical Records System
+![SecureVault · Python · TCP sockets · Coursework](.github/cover.png)
 
-## Team members
-Kareem Mohamed Elghetany | Student ID: 320230080
-Omar Sameh Dorgham | Student ID: 320230044
-Youssef Ahmed Said | Student ID: 320230137
+# SecureVault · A simulated hospital records system
+
+A team project in applied cryptography. Follow a synthetic record across a client and server, from establishing a session to storing the record and retrieving it. We implemented the algorithms in Python for coursework. This is an educational prototype for fictional records only.
+
+**[Demo](demo.py) · [Network components](network/) · [Tests](tests/) · [Benchmark charts](performance_results/)**
+
+**Team** · Kareem Mohamed Elghetany, Omar Sameh Dorgham and Youssef Ahmed Said
 
 ## Overview
 SecureVault is a from-scratch cryptographic system simulating a secure hospital 
@@ -34,7 +37,7 @@ arithmetic operators.
 | ElGamal encrypt | ~65ms | Per operation |
 | Digital signature (ElGamal sign) | ~42ms | Per document signing operation |
 | Digital signature (ElGamal verify) | ~78ms | Per signature verification |
-| TLS handshake | ~175ms | Per connection |
+| TLS-style handshake | ~175ms | Per connection |
 | Full session (connect+store+retrieve) | ~232ms | End-to-end including handshake |
 
 ## File structure
@@ -111,12 +114,6 @@ CRYPTO/
 │   ├── chart_memory.png
 │   ├── chart_ciphertext.png
 │   └── chart_operations.png
-├── report/                Handwritten verification examples
-│   ├── handwritten_A.jpg  (XTEA trace)
-│   └── handwritten_B.jpg  (ElGamal trace)
-├── .vscode/               VS Code configuration
-│   ├── settings.json
-│   └── launch.json
 ├── demo.py
 ├── charts.py
 ├── run_all.py
@@ -194,10 +191,6 @@ Mac/Linux:          `bash network/start_network_demo.sh`
 This demonstrates real encrypted packets traveling over TCP port 5000.
 RC6 encrypts data in transit. XTEA encrypts data at rest on the server.
 
-### Option 4 — VS Code
-Open Run and Debug panel (Ctrl+Shift+D).
-Select any configuration from the dropdown and press F5.
-
 ## Network layer architecture
 
 The system has two layers of client/server communication:
@@ -237,7 +230,7 @@ Certificate Authority (CA)
         | issues ElGamal-signed certificates
         |
    Hospital Server  <-------- Doctor Client
-        |                     (TLS handshake,
+        |                     (TLS-style handshake,
         |                      ElGamal key exchange,
         | stores records       RC6 encrypted transit)
         | XTEA encrypted
@@ -252,7 +245,7 @@ Certificate Authority (CA)
 - Authentication: ElGamal digital signatures
 - Trust: CA-issued certificates signed with ElGamal
 
-### TLS handshake steps
+### TLS-style handshake steps
 ```
 Step 1  Client Hello          client nonce + supported ciphers
 Step 2  Server Hello          server nonce + chosen cipher + server certificate
@@ -263,21 +256,6 @@ Step 6  Key derivation        both sides derive identical session key via KDF
 Step 7  Client Finished       client sends RC6-encrypted handshake summary
 Step 8  Server Finished       server verifies and confirms secure channel
 ```
-
-## Handwritten verification examples
-
-Located in `report/` folder:
-
-**handwritten_A.jpg** — XTEA encryption trace
-- Parameters: v0=1, v1=2, key=[0,0,0,0], DELTA=0x9E3779B9
-- Shows 3 complete rounds step by step
-- Shows decryption recovering original v0=1, v1=2
-
-**handwritten_B.jpg** — ElGamal encryption trace
-- Parameters: p=23, g=5, x=6 (private key)
-- Key generation: y = 5^6 mod 23 = 8
-- Encryption of m=10 with k=3: c1=10, c2=14
-- Decryption: s=9, s_inv=18, m=10 recovered
 
 ## Academic integrity and AI usage declaration
 
@@ -316,20 +294,6 @@ policy. Code choices can be explained and demonstrated in class.
 | Member 2 | B | elgamal.py, elgamal_utils.py, perf_asymmetric.py |
 | Member 3 | C | ca.py, key_manager.py, handshake.py, server.py, client.py, demo.py, perf_full.py, charts.py, socket_server.py, socket_client.py, interactive_client.py, monitor.py, crypto_visualiser.py, test_integration.py |
 
-## Live demo output (verified working)
-
-The following was captured from a real session:
-
-Session key established:   10edfb48f772f2020943f1075ac7e83f  (128-bit RC6)
-Patient record stored:     25 bytes plaintext → 32 bytes RC6 ciphertext
-                           then XTEA-encrypted at rest (storage key: 83dafc7ff9cfc6af...)
-Record retrieved:          XTEA decrypted → RC6 encrypted for transit → RC6 decrypted by client
-Data integrity:            VERIFIED — original plaintext recovered exactly
-Digital signature:         VALID — v1 == v2 mathematically confirmed
-Tampered document:         CORRECTLY REJECTED — v1 ≠ v2
-Total crypto operations:   11 per store+retrieve session
-Network traffic:           400B sent + 256B received = 656B total (all RC6 encrypted)
-
 ## References
 
 1. Rivest R., Sidney S., Yin L. (1998) RC6 Block Cipher. AES Submission.
@@ -346,4 +310,8 @@ Network traffic:           400B sent + 256B received = 656B total (all RC6 encry
 11. Wheeler D., Needham R. (1994) Correction to XTEA. Cambridge technical note.
 12. Rivest R. (1994) The RC5 Encryption Algorithm. Proceedings of Fast Software Encryption.
 13. NIST (2023) Post-Quantum Cryptography Selected Algorithms. NIST IR 8413-B.
-```
+
+---
+
+[More projects by Kareem Elghetany](https://github.com/Kareem123mm)
+
